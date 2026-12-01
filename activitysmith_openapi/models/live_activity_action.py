@@ -17,7 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from activitysmith_openapi.models.live_activity_action_type import LiveActivityActionType
 from activitysmith_openapi.models.live_activity_webhook_method import LiveActivityWebhookMethod
@@ -30,11 +30,12 @@ class LiveActivityAction(BaseModel):
     """ # noqa: E501
     title: StrictStr = Field(description="Button title displayed in the Live Activity UI.")
     type: LiveActivityActionType
-    url: StrictStr = Field(description="Action URL. For open_url, use an HTTP or HTTPS URL or a shortcuts://run-shortcut?name=... URL that runs a specific iPhone Shortcut. For webhook, use an HTTPS URL called by the ActivitySmith backend.")
+    url: StrictStr = Field(description="Action URL. For open_url, use an HTTP or HTTPS URL, a shortcuts://run-shortcut?name=... URL that runs a specific iPhone Shortcut, or an installed app's custom URL scheme, such as spotify:// or spotify:track:123. Custom app schemes need the target app installed and have no web fallback. Unsafe schemes and ActivitySmith's own scheme are blocked. For webhook, use an HTTPS URL called by the ActivitySmith backend.")
+    dismiss_after_action: Optional[StrictBool] = Field(default=None, description="Ends the Live Activity after the button opens its URL. Used only when type=open_url. Defaults to false.")
     method: Optional[LiveActivityWebhookMethod] = Field(default=LiveActivityWebhookMethod.POST, description="Webhook HTTP method. Used only when type=webhook.")
     body: Optional[Dict[str, Any]] = Field(default=None, description="Optional webhook payload body. Used only when type=webhook.")
     additional_properties: Dict[str, Any] = {}
-    __properties: ClassVar[List[str]] = ["title", "type", "url", "method", "body"]
+    __properties: ClassVar[List[str]] = ["title", "type", "url", "dismiss_after_action", "method", "body"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -97,6 +98,7 @@ class LiveActivityAction(BaseModel):
             "title": obj.get("title"),
             "type": obj.get("type"),
             "url": obj.get("url"),
+            "dismiss_after_action": obj.get("dismiss_after_action"),
             "method": obj.get("method") if obj.get("method") is not None else LiveActivityWebhookMethod.POST,
             "body": obj.get("body")
         })

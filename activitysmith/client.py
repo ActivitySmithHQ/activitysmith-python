@@ -19,7 +19,7 @@ from activitysmith_openapi.models.metric_value_update_request import MetricValue
 
 from .normalization import normalize_live_activity_request, normalize_metric_request
 
-SDK_VERSION = "1.16.0"
+SDK_VERSION = "1.17.0"
 SDK_HEADER_NAME = "X-ActivitySmith-SDK"
 SDK_HEADER_VALUE = f"python-v{SDK_VERSION}"
 
@@ -132,6 +132,7 @@ def action(
     *,
     method: str | None = None,
     body: Any | None = None,
+    dismiss_after_action: bool | None = None,
 ) -> dict[str, Any]:
     return _compact_dict(
         {
@@ -140,6 +141,7 @@ def action(
             "url": url,
             "method": method,
             "body": body,
+            "dismiss_after_action": dismiss_after_action,
         }
     )
 

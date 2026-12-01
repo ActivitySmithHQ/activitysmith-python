@@ -920,3 +920,31 @@ def test_notifications_replace_rejects_media_and_actions(monkeypatch):
         assert "media cannot be combined with actions" in str(error)
     else:
         raise AssertionError("expected ValueError")
+
+
+def test_action_helper_sends_app_url_and_dismiss_after_action():
+    from activitysmith_openapi.models.live_activity_stream_request import LiveActivityStreamRequest
+
+    payload = action(
+        title="Open Claude",
+        type="open_url",
+        url="claude://code",
+        dismiss_after_action=True,
+    )
+    assert payload == {
+        "title": "Open Claude",
+        "type": "open_url",
+        "url": "claude://code",
+        "dismiss_after_action": True,
+    }
+    assert "dismiss_after_action" not in action(title="Open", type="open_url", url="spotify://")
+
+    request = LiveActivityStreamRequest.from_dict(
+        {
+            "content_state": {"title": "Review Ready", "type": "alert", "message": "Done."},
+            "action": payload,
+        }
+    )
+    serialized = request.to_dict()["action"]
+    assert serialized["url"] == "claude://code"
+    assert serialized["dismiss_after_action"] is True
