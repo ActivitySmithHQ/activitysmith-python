@@ -38,6 +38,7 @@ class TestLiveActivityAction(unittest.TestCase):
                 title = '',
                 type = 'open_url',
                 url = '',
+                dismiss_after_action = True,
                 method = 'POST',
                 body = None
             )
