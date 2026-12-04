@@ -380,6 +380,7 @@ class PushNotificationsApi:
             '403': "ForbiddenError",
             '404': "NotFoundError",
             '409': "NotFoundError",
+            '413': "BadRequestError",
             '422': "NoRecipientsError",
             '429': "SendPushNotification429Response",
         }
@@ -458,6 +459,7 @@ class PushNotificationsApi:
             '403': "ForbiddenError",
             '404': "NotFoundError",
             '409': "NotFoundError",
+            '413': "BadRequestError",
             '422': "NoRecipientsError",
             '429': "SendPushNotification429Response",
         }
@@ -536,6 +538,7 @@ class PushNotificationsApi:
             '403': "ForbiddenError",
             '404': "NotFoundError",
             '409': "NotFoundError",
+            '413': "BadRequestError",
             '422': "NoRecipientsError",
             '429': "SendPushNotification429Response",
         }
@@ -682,6 +685,7 @@ class PushNotificationsApi:
             '400': "BadRequestError",
             '402': "BillingBlockedError",
             '403': "ForbiddenError",
+            '413': "BadRequestError",
             '422': "NoRecipientsError",
             '429': "SendPushNotification429Response",
         }
@@ -754,6 +758,7 @@ class PushNotificationsApi:
             '400': "BadRequestError",
             '402': "BillingBlockedError",
             '403': "ForbiddenError",
+            '413': "BadRequestError",
             '422': "NoRecipientsError",
             '429': "SendPushNotification429Response",
         }
@@ -826,6 +831,7 @@ class PushNotificationsApi:
             '400': "BadRequestError",
             '402': "BillingBlockedError",
             '403': "ForbiddenError",
+            '413': "BadRequestError",
             '422': "NoRecipientsError",
             '429': "SendPushNotification429Response",
         }
