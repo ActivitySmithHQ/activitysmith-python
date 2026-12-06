@@ -259,6 +259,46 @@ def test_sound_omitted_by_default(requests, method):
     assert "sound" not in requests[-1]
 
 
+RELEVANCE_LEGACY = {
+    "start": "start_live_activity",
+    "update": "update_live_activity",
+    "stream": "reconcile_live_activity_stream",
+}
+
+
+@pytest.mark.parametrize("method", ["start", "update", "stream"])
+@pytest.mark.parametrize("score", [80, 0, 42.5])
+@pytest.mark.parametrize("form", ["dict", "named", "legacy"])
+def test_relevance_score_serialization(requests, method, score, form):
+    client = ActivitySmith(api_key="test")
+    fields = {"content_state": {"title": "Deploy", "type": "progress"}, "relevance_score": score}
+    if method == "update":
+        fields["activity_id"] = "activity-1"
+    args = ["deploy"] if method == "stream" else []
+    resource = client.live_activities
+    with pytest.raises(RequestCaptured):
+        if form == "named":
+            getattr(resource, method)(*args, **fields)
+        elif form == "legacy":
+            getattr(resource, RELEVANCE_LEGACY[method])(*args, **fields)
+        else:
+            getattr(resource, method)(*args, fields)
+    assert requests[-1]["relevance_score"] == score
+    assert "relevance_score" not in requests[-1].get("content_state", {})
+
+
+@pytest.mark.parametrize("method", ["start", "update", "stream"])
+def test_relevance_score_omitted_by_default(requests, method):
+    client = ActivitySmith(api_key="test")
+    fields = {"content_state": {"title": "Deploy", "type": "progress"}}
+    if method == "update":
+        fields["activity_id"] = "activity-1"
+    args = ["deploy"] if method == "stream" else []
+    with pytest.raises(RequestCaptured):
+        getattr(client.live_activities, method)(*args, **fields)
+    assert "relevance_score" not in requests[-1]
+
+
 def test_push_replace_serialization(requests):
     activitysmith = ActivitySmith(api_key="test")
     with pytest.raises(RequestCaptured):
