@@ -18,7 +18,7 @@ import re  # noqa: F401
 import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictStr
-from typing import Any, ClassVar, Dict, List, Optional
+from typing import Any, ClassVar, Dict, List, Optional, Union
 from typing_extensions import Annotated
 from activitysmith_openapi.models.content_state_update import ContentStateUpdate
 from activitysmith_openapi.models.live_activity_action import LiveActivityAction
@@ -37,7 +37,8 @@ class LiveActivityUpdateRequest(BaseModel):
     action: Optional[LiveActivityAction] = None
     secondary_action: Optional[LiveActivityAction] = Field(default=None, description="Optional secondary action button. Supported for alert, progress, segmented_progress, and value Live Activities. Uses the same open_url and webhook shapes as action, including app URL schemes and dismiss_after_action.")
     sound: Optional[Annotated[str, Field(min_length=1, strict=True, max_length=50)]] = Field(default=None, description="Optional sound for this update. Updates are silent unless you set one. iOS plays the sound only while the screen is on. Sounds bundled with the ActivitySmith app: `arrive`, `bell`, `bells`, `bitflip`, `bloom`, `callout`, `chime`, `coin`, `corrupt`, `crest`, `cue`, `ding`, `drop`, `ember`, `emblem`, `flourish`, `glimmer`, `glint`, `glitch`, `lantern`, `nightfall`, `nudge`, `pixel`, `pop`, `signal`, `streak`, `tally`, `wand`, `whoosh`, `zip`. Use `default` for the sound picked on the device, or `none` for no sound.")
-    __properties: ClassVar[List[str]] = ["metadata", "activity_id", "tags", "content_state", "action", "secondary_action", "sound"]
+    relevance_score: Optional[Union[Annotated[float, Field(le=100, strict=True, ge=0)], Annotated[int, Field(le=100, strict=True, ge=0)]]] = Field(default=None, description="Optional new order for this Live Activity, from 0 to 100. Higher scores show first in the Dynamic Island and on the Lock Screen. Omit it to keep the current score.")
+    __properties: ClassVar[List[str]] = ["metadata", "activity_id", "tags", "content_state", "action", "secondary_action", "sound", "relevance_score"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -117,7 +118,8 @@ class LiveActivityUpdateRequest(BaseModel):
             "content_state": ContentStateUpdate.from_dict(obj["content_state"]) if obj.get("content_state") is not None else None,
             "action": LiveActivityAction.from_dict(obj["action"]) if obj.get("action") is not None else None,
             "secondary_action": LiveActivityAction.from_dict(obj["secondary_action"]) if obj.get("secondary_action") is not None else None,
-            "sound": obj.get("sound")
+            "sound": obj.get("sound"),
+            "relevance_score": obj.get("relevance_score")
         })
         return _obj
 

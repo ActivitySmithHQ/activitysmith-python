@@ -86,7 +86,8 @@ class TestLiveActivityStartRequest(unittest.TestCase):
                 tags = [
                     'gB:9JLe6iL71-aa-.Ctq:dcsc.3-8:1gAa8Xa6u61ArrlGpCQjkQVRmfnjddwcDM0'
                     ],
-                sound = '0'
+                sound = '0',
+                relevance_score = 0
             )
         else:
             return LiveActivityStartRequest(

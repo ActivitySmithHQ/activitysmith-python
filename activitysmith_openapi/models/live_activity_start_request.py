@@ -18,7 +18,7 @@ import re  # noqa: F401
 import json
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
-from typing import Any, ClassVar, Dict, List, Optional
+from typing import Any, ClassVar, Dict, List, Optional, Union
 from typing_extensions import Annotated
 from activitysmith_openapi.models.alert_payload import AlertPayload
 from activitysmith_openapi.models.channel_target import ChannelTarget
@@ -40,7 +40,8 @@ class LiveActivityStartRequest(BaseModel):
     target: Optional[ChannelTarget] = None
     tags: Optional[List[Annotated[str, Field(min_length=1, strict=True, max_length=64)]]] = Field(default=None, description="Optional tags to organize and filter notification history.")
     sound: Optional[Annotated[str, Field(min_length=1, strict=True, max_length=50)]] = Field(default=None, description="Optional sound for the start. Omit it to play the Live Activities sound picked on the device. Sounds bundled with the ActivitySmith app: `arrive`, `bell`, `bells`, `bitflip`, `bloom`, `callout`, `chime`, `coin`, `corrupt`, `crest`, `cue`, `ding`, `drop`, `ember`, `emblem`, `flourish`, `glimmer`, `glint`, `glitch`, `lantern`, `nightfall`, `nudge`, `pixel`, `pop`, `signal`, `streak`, `tally`, `wand`, `whoosh`, `zip`. Use `default` for the sound picked on the device, or `none` for no sound.")
-    __properties: ClassVar[List[str]] = ["metadata", "content_state", "action", "secondary_action", "alert", "target", "tags", "sound"]
+    relevance_score: Optional[Union[Annotated[float, Field(le=100, strict=True, ge=0)], Annotated[int, Field(le=100, strict=True, ge=0)]]] = Field(default=None, description="Optional order when several Live Activities run at once, from 0 to 100. iOS shows the Live Activity with the highest score in the Dynamic Island and first on the Lock Screen. It changes only the order, never delivery. Omit it to use the iOS default order. Later updates keep this score unless they send a new one.")
+    __properties: ClassVar[List[str]] = ["metadata", "content_state", "action", "secondary_action", "alert", "target", "tags", "sound", "relevance_score"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -127,7 +128,8 @@ class LiveActivityStartRequest(BaseModel):
             "alert": AlertPayload.from_dict(obj["alert"]) if obj.get("alert") is not None else None,
             "target": ChannelTarget.from_dict(obj["target"]) if obj.get("target") is not None else None,
             "tags": obj.get("tags"),
-            "sound": obj.get("sound")
+            "sound": obj.get("sound"),
+            "relevance_score": obj.get("relevance_score")
         })
         return _obj
 

@@ -80,7 +80,8 @@ class TestLiveActivityUpdateRequest(unittest.TestCase):
                 secondary_action = {
                     'key' : null
                     },
-                sound = '0'
+                sound = '0',
+                relevance_score = 0
             )
         else:
             return LiveActivityUpdateRequest(
