@@ -19,7 +19,7 @@ from activitysmith_openapi.models.metric_value_update_request import MetricValue
 
 from .normalization import normalize_live_activity_request, normalize_metric_request
 
-SDK_VERSION = "1.17.0"
+SDK_VERSION = "1.18.0"
 SDK_HEADER_NAME = "X-ActivitySmith-SDK"
 SDK_HEADER_VALUE = f"python-v{SDK_VERSION}"
 
@@ -331,6 +331,7 @@ def _build_live_activity_request(
     tags: Any | None = None,
     metadata: Any | None = None,
     sound: Any | None = None,
+    relevance_score: Any | None = None,
 ) -> Any:
     content_state_fields = _compact_dict(
         {
@@ -368,6 +369,7 @@ def _build_live_activity_request(
             "tags": tags,
             "metadata": metadata,
             "sound": sound,
+            "relevance_score": relevance_score,
         }
     )
 
@@ -580,6 +582,7 @@ class LiveActivitiesResource:
         tags: Any | None = None,
         metadata: Any | None = None,
         sound: Any | None = None,
+        relevance_score: Any | None = None,
     ):
         request = _build_live_activity_request(
             request,
@@ -610,6 +613,7 @@ class LiveActivitiesResource:
             tags=tags,
             metadata=metadata,
             sound=sound,
+            relevance_score=relevance_score,
         )
         return self._api.start_live_activity(
             live_activity_start_request=_normalize_channels_target(request)
@@ -644,6 +648,7 @@ class LiveActivitiesResource:
         tags: Any | None = None,
         metadata: Any | None = None,
         sound: Any | None = None,
+        relevance_score: Any | None = None,
     ):
         request = _build_live_activity_request(
             request,
@@ -672,6 +677,7 @@ class LiveActivitiesResource:
             tags=tags,
             metadata=metadata,
             sound=sound,
+            relevance_score=relevance_score,
         )
         return self._api.update_live_activity(live_activity_update_request=request)
 
@@ -765,6 +771,7 @@ class LiveActivitiesResource:
         tags: Any | None = None,
         metadata: Any | None = None,
         sound: Any | None = None,
+        relevance_score: Any | None = None,
     ):
         request = _build_live_activity_request(
             request,
@@ -795,6 +802,7 @@ class LiveActivitiesResource:
             tags=tags,
             metadata=metadata,
             sound=sound,
+            relevance_score=relevance_score,
         )
         return self._api.reconcile_live_activity_stream(
             stream_key=stream_key,
