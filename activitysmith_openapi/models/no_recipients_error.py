@@ -27,7 +27,7 @@ class NoRecipientsError(BaseModel):
     NoRecipientsError
     """ # noqa: E501
     error: StrictStr
-    code: Optional[StrictStr] = Field(default=None, description="Machine-readable reason. no_paired_devices: the account has no active paired iOS devices; pair an iPhone with the ActivitySmith app. no_recipients_found: devices are paired, but none matched the targeted channels. Treat unknown values as a generic no-delivery error.")
+    code: Optional[StrictStr] = Field(default=None, description="Machine-readable reason. no_paired_devices: the account has no active paired iOS devices; pair an iPhone with the ActivitySmith app. no_recipients_found: devices are paired, but none matched the targeted channels. live_activity_token_missing: Live Activity requests only; a device is paired, but it can't start Live Activities until the ActivitySmith app is opened on it. Treat unknown values as a generic no-delivery error.")
     message: StrictStr
     app_store_url: Optional[StrictStr] = Field(default=None, description="ActivitySmith App Store link. Present when code is no_paired_devices.")
     effective_channel_slugs: Optional[List[StrictStr]] = None
