@@ -3,7 +3,7 @@ from __future__ import annotations
 from .normalization import normalize_metadata_request
 
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any
 
 from activitysmith_openapi.configuration import Configuration
@@ -14,6 +14,7 @@ from activitysmith_openapi.api.metrics_api import MetricsApi
 from activitysmith_openapi.api.push_notifications_api import PushNotificationsApi
 from activitysmith_openapi.api.app_icon_badges_api import AppIconBadgesApi
 from activitysmith_openapi.api.devices_api import DevicesApi
+from activitysmith_openapi.api.scheduling_api import SchedulingApi
 
 from activitysmith_openapi.models.metric_value_update_request import MetricValueUpdateRequest
 
@@ -106,6 +107,38 @@ def _normalize_channels_target(request: Any) -> Any:
 
 def _compact_dict(values: dict[str, Any]) -> dict[str, Any]:
     return {key: value for key, value in values.items() if value is not None}
+
+
+def _schedule_send_at(send_at: Any) -> Any:
+    if not isinstance(send_at, datetime):
+        return send_at
+    if send_at.tzinfo is None or send_at.utcoffset() is None:
+        raise ValueError(
+            "ActivitySmith: send_at needs a time zone, such as datetime(2027, 1, 5, 9, 0, tzinfo=timezone.utc)"
+        )
+    return send_at.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
+
+
+def _with_schedule_timing(request: Any, send_at: Any | None = None, send_in_seconds: Any | None = None) -> Any:
+    timing = _compact_dict({"send_at": send_at, "send_in_seconds": send_in_seconds})
+    if timing:
+        if request is None:
+            request = {}
+        elif not isinstance(request, dict):
+            raise TypeError(
+                "ActivitySmith: send_at and send_in_seconds can only be combined with a dict request"
+            )
+        request = {**request, **timing}
+
+    if _request_value(request, "send_at") is not None and _request_value(request, "send_in_seconds") is not None:
+        raise ValueError("ActivitySmith: send either send_at or send_in_seconds, not both")
+
+    if isinstance(request, dict) and request.get("send_at") is not None:
+        request = {**request, "send_at": _schedule_send_at(request["send_at"])}
+    else:
+        _schedule_send_at(_request_value(request, "send_at"))
+
+    return request
 
 
 def metric(
@@ -432,7 +465,15 @@ class NotificationsResource:
         icon: Any | None = None,
         interruption_level: Any | None = None,
         sound: Any | None = None,
+        send_at: str | datetime | None = None,
+        send_in_seconds: int | None = None,
     ):
+        """Send a Push Notification.
+
+        To send it later, pass send_at (an ISO 8601 string with a time zone, or a datetime
+        with a time zone) or send_in_seconds, not both. Nothing is sent yet. The result is
+        then the scheduled send, with its schedule_id.
+        """
         request = _build_push_request(
             request,
             title=title,
@@ -449,7 +490,9 @@ class NotificationsResource:
             interruption_level=interruption_level,
             sound=sound,
         )
+        request = _with_schedule_timing(request, send_at, send_in_seconds)
         normalized = normalize_metadata_request(_validate_push_request(_normalize_channels_target(request)))
+        # A scheduled send returns 202, which the generated client reads as ScheduledSendAcceptedResponse.
         return self._api.send_push_notification(
             push_notification_request=normalized
         )
@@ -772,7 +815,15 @@ class LiveActivitiesResource:
         metadata: Any | None = None,
         sound: Any | None = None,
         relevance_score: Any | None = None,
+        send_at: str | datetime | None = None,
+        send_in_seconds: int | None = None,
     ):
+        """Start or update the Live Activity for this stream key.
+
+        To apply the update later, pass send_at (an ISO 8601 string with a time zone, or a
+        datetime with a time zone) or send_in_seconds, not both. The result is then the
+        scheduled send, with its schedule_id.
+        """
         request = _build_live_activity_request(
             request,
             content_state=content_state,
@@ -804,6 +855,7 @@ class LiveActivitiesResource:
             sound=sound,
             relevance_score=relevance_score,
         )
+        request = _with_schedule_timing(request, send_at, send_in_seconds)
         return self._api.reconcile_live_activity_stream(
             stream_key=stream_key,
             live_activity_stream_request=_normalize_channels_target(request),
@@ -840,7 +892,15 @@ class LiveActivitiesResource:
         tags: list[str] | None = None,
         metadata: dict[str, Any] | None = None,
         sound: str | None = None,
+        send_at: str | datetime | None = None,
+        send_in_seconds: int | None = None,
     ):
+        """End the Live Activity for this stream key.
+
+        To end it later, pass send_at (an ISO 8601 string with a time zone, or a datetime
+        with a time zone) or send_in_seconds, not both. The result is then the scheduled
+        send, with its schedule_id.
+        """
         request = _build_live_activity_request(
             request,
             content_state=content_state,
@@ -870,6 +930,7 @@ class LiveActivitiesResource:
             metadata=metadata,
             sound=sound,
         )
+        request = _with_schedule_timing(request, send_at, send_in_seconds)
         return self._api.end_live_activity_stream(
             stream_key=stream_key,
             live_activity_stream_delete_request=request,
@@ -961,6 +1022,59 @@ class DevicesResource:
         return self.list(limit=limit, offset=offset, include_inactive=include_inactive)
 
 
+class ScheduledResource:
+    def __init__(self, api: SchedulingApi) -> None:
+        self._api = api
+
+    def list(
+        self,
+        *,
+        status: str | None = None,
+        kind: str | None = None,
+        stream_key: str | None = None,
+        limit: int | None = None,
+        offset: int | None = None,
+    ):
+        """List the Push Notifications and Live Activity updates you scheduled.
+
+        Pass status="scheduled" to see what is still waiting. kind is push_notification,
+        live_activity_stream_set, or live_activity_stream_end. For the next page, pass
+        meta.next_offset as offset.
+        """
+        return self._api.list_scheduled_sends(
+            status=status,
+            kind=kind,
+            stream_key=stream_key,
+            limit=limit,
+            offset=offset,
+        )
+
+    def get(self, schedule_id: str):
+        """Get one scheduled send with its status and, after it goes out, its result."""
+        return self._api.get_scheduled_send(schedule_id=schedule_id)
+
+    def cancel(self, schedule_id: str):
+        """Cancel a scheduled send before it goes out."""
+        return self._api.cancel_scheduled_send(schedule_id=schedule_id)
+
+    # Generated-style aliases.
+    def list_scheduled_sends(
+        self,
+        status: str | None = None,
+        kind: str | None = None,
+        stream_key: str | None = None,
+        limit: int | None = None,
+        offset: int | None = None,
+    ):
+        return self.list(status=status, kind=kind, stream_key=stream_key, limit=limit, offset=offset)
+
+    def get_scheduled_send(self, schedule_id: str):
+        return self.get(schedule_id)
+
+    def cancel_scheduled_send(self, schedule_id: str):
+        return self.cancel(schedule_id)
+
+
 @dataclass
 class ActivitySmith:
     api_key: str
@@ -979,6 +1093,7 @@ class ActivitySmith:
         self.live_activities = LiveActivitiesResource(LiveActivitiesApi(api_client))
         self.metrics = MetricsResource(MetricsApi(api_client))
         self.devices = DevicesResource(DevicesApi(api_client))
+        self.scheduled = ScheduledResource(SchedulingApi(api_client))
         self._app_icon_badges = AppIconBadgesApi(api_client)
 
     def badge_count(self, value: int, *, channels: Any | None = None):
