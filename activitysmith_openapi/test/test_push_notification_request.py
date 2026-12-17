@@ -59,7 +59,9 @@ class TestPushNotificationRequest(unittest.TestCase):
                         ], ),
                 tags = [
                     'gB:9JLe6iL71-aa-.Ctq:dcsc.3-8:1gAa8Xa6u61ArrlGpCQjkQVRmfnjddwcDM0'
-                    ]
+                    ],
+                send_at = '2027-01-05T09:00:00Z',
+                send_in_seconds = 300
             )
         else:
             return PushNotificationRequest(

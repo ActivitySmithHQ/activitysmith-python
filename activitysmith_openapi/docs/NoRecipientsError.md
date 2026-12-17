@@ -6,7 +6,7 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **error** | **str** |  | 
-**code** | **str** | Machine-readable reason. no_paired_devices: the account has no active paired iOS devices; pair an iPhone with the ActivitySmith app. no_recipients_found: devices are paired, but none matched the targeted channels. Treat unknown values as a generic no-delivery error. | [optional] 
+**code** | **str** | Machine-readable reason. no_paired_devices: the account has no active paired iOS devices; pair an iPhone with the ActivitySmith app. no_recipients_found: devices are paired, but none matched the targeted channels. live_activity_token_missing: Live Activity requests only; a device is paired, but it can&#39;t start Live Activities until the ActivitySmith app is opened on it. scheduled_send_limit_reached: the request has &#x60;send_at&#x60; or &#x60;send_in_seconds&#x60;, but the account already has 500 scheduled sends waiting; cancel some or wait. Treat unknown values as a generic no-delivery error. | [optional] 
 **message** | **str** |  | 
 **app_store_url** | **str** | ActivitySmith App Store link. Present when code is no_paired_devices. | [optional] 
 **effective_channel_slugs** | **List[str]** |  | [optional] 

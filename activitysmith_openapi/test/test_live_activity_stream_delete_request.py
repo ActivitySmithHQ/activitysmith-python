@@ -84,7 +84,9 @@ class TestLiveActivityStreamDeleteRequest(unittest.TestCase):
                 alert = activitysmith_openapi.models.alert_payload.AlertPayload(
                     title = '', 
                     body = '', ),
-                sound = '0'
+                sound = '0',
+                send_at = '2027-01-05T09:00:00Z',
+                send_in_seconds = 300
             )
         else:
             return LiveActivityStreamDeleteRequest(

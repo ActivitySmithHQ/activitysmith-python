@@ -17,6 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
+from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional, Union
 from typing_extensions import Annotated
@@ -42,7 +43,9 @@ class LiveActivityStreamRequest(BaseModel):
     tags: Optional[List[Annotated[str, Field(min_length=1, strict=True, max_length=64)]]] = Field(default=None, description="Optional tags to organize and filter notification history.")
     sound: Optional[Annotated[str, Field(min_length=1, strict=True, max_length=50)]] = Field(default=None, description="Optional sound for this call. A call that starts a Live Activity plays the Live Activities sound picked on the device unless you set one. Updates are silent unless you set one. iOS plays an update sound only while the screen is on. Sounds bundled with the ActivitySmith app: `arrive`, `bell`, `bells`, `bitflip`, `bloom`, `callout`, `chime`, `coin`, `corrupt`, `crest`, `cue`, `ding`, `drop`, `ember`, `emblem`, `flourish`, `glimmer`, `glint`, `glitch`, `lantern`, `nightfall`, `nudge`, `pixel`, `pop`, `signal`, `streak`, `tally`, `wand`, `whoosh`, `zip`. Use `default` for the sound picked on the device, or `none` for no sound.")
     relevance_score: Optional[Union[Annotated[float, Field(le=100, strict=True, ge=0)], Annotated[int, Field(le=100, strict=True, ge=0)]]] = Field(default=None, description="Optional order when several Live Activities run at once, from 0 to 100. iOS shows the Live Activity with the highest score in the Dynamic Island and first on the Lock Screen. It changes only the order, never delivery. Omit it to keep the stream's current score; a stream without one uses the iOS default order. The score carries over when the stream starts a new Live Activity.")
-    __properties: ClassVar[List[str]] = ["metadata", "content_state", "action", "secondary_action", "alert", "channels", "target", "tags", "sound", "relevance_score"]
+    send_at: Optional[datetime] = Field(default=None, description="Apply this update at this time instead of now, up to 30 days ahead. Use ISO 8601 with a time zone, such as `2027-01-05T09:00:00Z`. The response is then `202` with a `schedule_id`. Send `send_at` or `send_in_seconds`, not both.")
+    send_in_seconds: Optional[Annotated[int, Field(le=2592000, strict=True, ge=1)]] = Field(default=None, description="Apply this update after this many seconds instead of now, up to 30 days. It counts from when ActivitySmith gets the request, so your own clock does not matter. The response is then `202` with a `schedule_id`.")
+    __properties: ClassVar[List[str]] = ["metadata", "content_state", "action", "secondary_action", "alert", "channels", "target", "tags", "sound", "relevance_score", "send_at", "send_in_seconds"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -131,7 +134,9 @@ class LiveActivityStreamRequest(BaseModel):
             "target": ChannelTarget.from_dict(obj["target"]) if obj.get("target") is not None else None,
             "tags": obj.get("tags"),
             "sound": obj.get("sound"),
-            "relevance_score": obj.get("relevance_score")
+            "relevance_score": obj.get("relevance_score"),
+            "send_at": obj.get("send_at"),
+            "send_in_seconds": obj.get("send_in_seconds")
         })
         return _obj
 

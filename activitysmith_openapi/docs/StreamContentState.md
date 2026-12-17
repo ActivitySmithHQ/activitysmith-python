@@ -21,7 +21,7 @@ Name | Type | Description | Notes
 **type** | **str** | Required on the first PUT or whenever the stream cannot infer the current activity type. | [optional] 
 **color** | **str** | Optional. Accent color for progress, segmented_progress, metrics, timer, and value Live Activities. For Alert Live Activities, this tints action and secondary_action buttons when included. | [optional] 
 **step_color** | **str** | Optional. Overrides color for the current step. Only applies to segmented_progress. | [optional] 
-**step_colors** | **List[str]** | Optional. Colors for completed steps. When used with segmented_progress, the array length should match current_step. | [optional] 
+**step_colors** | **List[str]** | Optional. Colors for completed steps. With segmented_progress, send at least current_step colors and at most number_of_steps. Only the first current_step colors are shown. | [optional] 
 **metrics** | [**List[ActivityMetric]**](ActivityMetric.md) | Use for metrics and stats activities. | [optional] 
 **message** | **str** | Required for type&#x3D;alert. | [optional] 
 **icon** | [**LiveActivityAlertIcon**](LiveActivityAlertIcon.md) | Optional SF Symbol icon. Supported by alert, progress, segmented_progress, metrics, stats, timer, and value. | [optional] 

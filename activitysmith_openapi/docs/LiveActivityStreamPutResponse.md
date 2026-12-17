@@ -7,7 +7,7 @@ Returned after a managed stream request is reconciled.
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **success** | **bool** |  | 
-**operation** | **str** |  | 
+**operation** | **str** | &#x60;paused&#x60; means the stream is paused: the update shows nothing, and resuming the stream shows the newest one. | 
 **stream_key** | **str** |  | 
 **activity_id** | **str** |  | [optional] 
 **previous_activity_id** | **str** |  | [optional] 
