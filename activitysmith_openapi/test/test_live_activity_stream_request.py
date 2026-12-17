@@ -92,7 +92,9 @@ class TestLiveActivityStreamRequest(unittest.TestCase):
                     'gB:9JLe6iL71-aa-.Ctq:dcsc.3-8:1gAa8Xa6u61ArrlGpCQjkQVRmfnjddwcDM0'
                     ],
                 sound = '0',
-                relevance_score = 0
+                relevance_score = 0,
+                send_at = '2027-01-05T09:00:00Z',
+                send_in_seconds = 300
             )
         else:
             return LiveActivityStreamRequest(

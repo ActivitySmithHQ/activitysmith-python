@@ -29,7 +29,7 @@ class LiveActivityStreamPutResponse(BaseModel):
     Returned after a managed stream request is reconciled.
     """ # noqa: E501
     success: StrictBool
-    operation: StrictStr
+    operation: StrictStr = Field(description="`paused` means the stream is paused: the update shows nothing, and resuming the stream shows the newest one.")
     stream_key: StrictStr
     activity_id: Optional[StrictStr] = None
     previous_activity_id: Optional[StrictStr] = None

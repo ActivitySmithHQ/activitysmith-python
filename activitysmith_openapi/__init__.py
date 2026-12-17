@@ -14,7 +14,7 @@
 """  # noqa: E501
 
 
-__version__ = "1.17.0"
+__version__ = "1.18.0"
 
 # import apis into sdk package
 from activitysmith_openapi.api.app_icon_badges_api import AppIconBadgesApi
@@ -22,6 +22,7 @@ from activitysmith_openapi.api.devices_api import DevicesApi
 from activitysmith_openapi.api.live_activities_api import LiveActivitiesApi
 from activitysmith_openapi.api.metrics_api import MetricsApi
 from activitysmith_openapi.api.push_notifications_api import PushNotificationsApi
+from activitysmith_openapi.api.scheduling_api import SchedulingApi
 
 # import ApiClient
 from activitysmith_openapi.api_response import ApiResponse
@@ -90,6 +91,12 @@ from activitysmith_openapi.models.push_notification_request import PushNotificat
 from activitysmith_openapi.models.push_notification_response import PushNotificationResponse
 from activitysmith_openapi.models.push_notification_webhook_method import PushNotificationWebhookMethod
 from activitysmith_openapi.models.rate_limit_error import RateLimitError
+from activitysmith_openapi.models.scheduled_send import ScheduledSend
+from activitysmith_openapi.models.scheduled_send_accepted_response import ScheduledSendAcceptedResponse
+from activitysmith_openapi.models.scheduled_send_cancel_response import ScheduledSendCancelResponse
+from activitysmith_openapi.models.scheduled_send_detail_response import ScheduledSendDetailResponse
+from activitysmith_openapi.models.scheduled_send_list_response import ScheduledSendListResponse
+from activitysmith_openapi.models.scheduled_send_list_response_meta import ScheduledSendListResponseMeta
 from activitysmith_openapi.models.send_push_notification429_response import SendPushNotification429Response
 from activitysmith_openapi.models.stream_content_state import StreamContentState
 from activitysmith_openapi.models.update_app_icon_badge_count422_response import UpdateAppIconBadgeCount422Response

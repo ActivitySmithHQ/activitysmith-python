@@ -346,7 +346,7 @@ class LiveActivitiesApi:
     ) -> LiveActivityStreamDeleteResponse:
         """End a stream
 
-        Use this endpoint when the process you are tracking is finished and you no longer want the Live Activity on your devices. ActivitySmith ends the current Live Activity for this stream and dismisses it from devices. If you need direct lifecycle control, use /live-activity/start, /live-activity/update, and /live-activity/end instead. Use secondary_action for a second button on alert, progress, segmented_progress, and value Live Activities.
+        Use this endpoint when the process you are tracking is finished and you no longer want the Live Activity on your devices. ActivitySmith ends the current Live Activity for this stream and dismisses it from devices. If you need direct lifecycle control, use /live-activity/start, /live-activity/update, and /live-activity/end instead. Use secondary_action for a second button on alert, progress, segmented_progress, and value Live Activities.  To end the stream later, add `send_at` or `send_in_seconds` to the body. The response is then `202` with a `schedule_id`. Use `GET /scheduled` to see what is waiting and `DELETE /scheduled/{schedule_id}` to cancel.
 
         :param stream_key: Stable identifier for one ongoing thing. Allowed characters: letters, numbers, underscores, and hyphens. (required)
         :type stream_key: str
@@ -385,8 +385,10 @@ class LiveActivitiesApi:
 
         _response_types_map: Dict[str, Optional[str]] = {
             '200': "LiveActivityStreamDeleteResponse",
+            '202': "ScheduledSendAcceptedResponse",
             '400': "BadRequestError",
             '404': "NotFoundError",
+            '422': "BadRequestError",
             '429': "RateLimitError",
         }
         response_data = self.api_client.call_api(
@@ -420,7 +422,7 @@ class LiveActivitiesApi:
     ) -> ApiResponse[LiveActivityStreamDeleteResponse]:
         """End a stream
 
-        Use this endpoint when the process you are tracking is finished and you no longer want the Live Activity on your devices. ActivitySmith ends the current Live Activity for this stream and dismisses it from devices. If you need direct lifecycle control, use /live-activity/start, /live-activity/update, and /live-activity/end instead. Use secondary_action for a second button on alert, progress, segmented_progress, and value Live Activities.
+        Use this endpoint when the process you are tracking is finished and you no longer want the Live Activity on your devices. ActivitySmith ends the current Live Activity for this stream and dismisses it from devices. If you need direct lifecycle control, use /live-activity/start, /live-activity/update, and /live-activity/end instead. Use secondary_action for a second button on alert, progress, segmented_progress, and value Live Activities.  To end the stream later, add `send_at` or `send_in_seconds` to the body. The response is then `202` with a `schedule_id`. Use `GET /scheduled` to see what is waiting and `DELETE /scheduled/{schedule_id}` to cancel.
 
         :param stream_key: Stable identifier for one ongoing thing. Allowed characters: letters, numbers, underscores, and hyphens. (required)
         :type stream_key: str
@@ -459,8 +461,10 @@ class LiveActivitiesApi:
 
         _response_types_map: Dict[str, Optional[str]] = {
             '200': "LiveActivityStreamDeleteResponse",
+            '202': "ScheduledSendAcceptedResponse",
             '400': "BadRequestError",
             '404': "NotFoundError",
+            '422': "BadRequestError",
             '429': "RateLimitError",
         }
         response_data = self.api_client.call_api(
@@ -494,7 +498,7 @@ class LiveActivitiesApi:
     ) -> RESTResponseType:
         """End a stream
 
-        Use this endpoint when the process you are tracking is finished and you no longer want the Live Activity on your devices. ActivitySmith ends the current Live Activity for this stream and dismisses it from devices. If you need direct lifecycle control, use /live-activity/start, /live-activity/update, and /live-activity/end instead. Use secondary_action for a second button on alert, progress, segmented_progress, and value Live Activities.
+        Use this endpoint when the process you are tracking is finished and you no longer want the Live Activity on your devices. ActivitySmith ends the current Live Activity for this stream and dismisses it from devices. If you need direct lifecycle control, use /live-activity/start, /live-activity/update, and /live-activity/end instead. Use secondary_action for a second button on alert, progress, segmented_progress, and value Live Activities.  To end the stream later, add `send_at` or `send_in_seconds` to the body. The response is then `202` with a `schedule_id`. Use `GET /scheduled` to see what is waiting and `DELETE /scheduled/{schedule_id}` to cancel.
 
         :param stream_key: Stable identifier for one ongoing thing. Allowed characters: letters, numbers, underscores, and hyphens. (required)
         :type stream_key: str
@@ -533,8 +537,10 @@ class LiveActivitiesApi:
 
         _response_types_map: Dict[str, Optional[str]] = {
             '200': "LiveActivityStreamDeleteResponse",
+            '202': "ScheduledSendAcceptedResponse",
             '400': "BadRequestError",
             '404': "NotFoundError",
+            '422': "BadRequestError",
             '429': "RateLimitError",
         }
         response_data = self.api_client.call_api(
@@ -642,7 +648,7 @@ class LiveActivitiesApi:
     ) -> LiveActivityStreamPutResponse:
         """Start a new Live Activity or update an existing one
 
-        Use a stable stream_key for each ongoing thing you want to show as a Live Activity. Send the latest content_state whenever it changes, and ActivitySmith will keep the Live Activity in sync. For timer streams, send duration_seconds to start or reset the timer, and timer_start_at when the timer started earlier, for example to show time already gone in the progress bar. Omit them on later updates to preserve the existing timer window. Use secondary_action for a second button on alert, progress, segmented_progress, and value Live Activities. Optional tags to organize and filter notification history. On later stream updates, omit tags to keep the current tags, send tags again to replace them, or send an empty array to clear them.
+        Use a stable stream_key for each ongoing thing you want to show as a Live Activity. Send the latest content_state whenever it changes, and ActivitySmith will keep the Live Activity in sync. For timer streams, send duration_seconds to start or reset the timer, and timer_start_at when the timer started earlier, for example to show time already gone in the progress bar. Omit them on later updates to preserve the existing timer window. Use secondary_action for a second button on alert, progress, segmented_progress, and value Live Activities. Optional tags to organize and filter notification history. On later stream updates, omit tags to keep the current tags, send tags again to replace them, or send an empty array to clear them. While a stream is paused, updates return `operation: \"paused\"` and show nothing; resuming the stream shows the newest one.  To apply the update later, add `send_at` or `send_in_seconds`. The response is then `202` with a `schedule_id`. Scheduled updates to the same stream run in send time order. Use `GET /scheduled` to see what is waiting and `DELETE /scheduled/{schedule_id}` to cancel.
 
         :param stream_key: Stable identifier for one ongoing thing. Allowed characters: letters, numbers, underscores, and hyphens. (required)
         :type stream_key: str
@@ -681,6 +687,7 @@ class LiveActivitiesApi:
 
         _response_types_map: Dict[str, Optional[str]] = {
             '200': "LiveActivityStreamPutResponse",
+            '202': "ScheduledSendAcceptedResponse",
             '400': "BadRequestError",
             '402': "BillingBlockedError",
             '403': "ForbiddenError",
@@ -718,7 +725,7 @@ class LiveActivitiesApi:
     ) -> ApiResponse[LiveActivityStreamPutResponse]:
         """Start a new Live Activity or update an existing one
 
-        Use a stable stream_key for each ongoing thing you want to show as a Live Activity. Send the latest content_state whenever it changes, and ActivitySmith will keep the Live Activity in sync. For timer streams, send duration_seconds to start or reset the timer, and timer_start_at when the timer started earlier, for example to show time already gone in the progress bar. Omit them on later updates to preserve the existing timer window. Use secondary_action for a second button on alert, progress, segmented_progress, and value Live Activities. Optional tags to organize and filter notification history. On later stream updates, omit tags to keep the current tags, send tags again to replace them, or send an empty array to clear them.
+        Use a stable stream_key for each ongoing thing you want to show as a Live Activity. Send the latest content_state whenever it changes, and ActivitySmith will keep the Live Activity in sync. For timer streams, send duration_seconds to start or reset the timer, and timer_start_at when the timer started earlier, for example to show time already gone in the progress bar. Omit them on later updates to preserve the existing timer window. Use secondary_action for a second button on alert, progress, segmented_progress, and value Live Activities. Optional tags to organize and filter notification history. On later stream updates, omit tags to keep the current tags, send tags again to replace them, or send an empty array to clear them. While a stream is paused, updates return `operation: \"paused\"` and show nothing; resuming the stream shows the newest one.  To apply the update later, add `send_at` or `send_in_seconds`. The response is then `202` with a `schedule_id`. Scheduled updates to the same stream run in send time order. Use `GET /scheduled` to see what is waiting and `DELETE /scheduled/{schedule_id}` to cancel.
 
         :param stream_key: Stable identifier for one ongoing thing. Allowed characters: letters, numbers, underscores, and hyphens. (required)
         :type stream_key: str
@@ -757,6 +764,7 @@ class LiveActivitiesApi:
 
         _response_types_map: Dict[str, Optional[str]] = {
             '200': "LiveActivityStreamPutResponse",
+            '202': "ScheduledSendAcceptedResponse",
             '400': "BadRequestError",
             '402': "BillingBlockedError",
             '403': "ForbiddenError",
@@ -794,7 +802,7 @@ class LiveActivitiesApi:
     ) -> RESTResponseType:
         """Start a new Live Activity or update an existing one
 
-        Use a stable stream_key for each ongoing thing you want to show as a Live Activity. Send the latest content_state whenever it changes, and ActivitySmith will keep the Live Activity in sync. For timer streams, send duration_seconds to start or reset the timer, and timer_start_at when the timer started earlier, for example to show time already gone in the progress bar. Omit them on later updates to preserve the existing timer window. Use secondary_action for a second button on alert, progress, segmented_progress, and value Live Activities. Optional tags to organize and filter notification history. On later stream updates, omit tags to keep the current tags, send tags again to replace them, or send an empty array to clear them.
+        Use a stable stream_key for each ongoing thing you want to show as a Live Activity. Send the latest content_state whenever it changes, and ActivitySmith will keep the Live Activity in sync. For timer streams, send duration_seconds to start or reset the timer, and timer_start_at when the timer started earlier, for example to show time already gone in the progress bar. Omit them on later updates to preserve the existing timer window. Use secondary_action for a second button on alert, progress, segmented_progress, and value Live Activities. Optional tags to organize and filter notification history. On later stream updates, omit tags to keep the current tags, send tags again to replace them, or send an empty array to clear them. While a stream is paused, updates return `operation: \"paused\"` and show nothing; resuming the stream shows the newest one.  To apply the update later, add `send_at` or `send_in_seconds`. The response is then `202` with a `schedule_id`. Scheduled updates to the same stream run in send time order. Use `GET /scheduled` to see what is waiting and `DELETE /scheduled/{schedule_id}` to cancel.
 
         :param stream_key: Stable identifier for one ongoing thing. Allowed characters: letters, numbers, underscores, and hyphens. (required)
         :type stream_key: str
@@ -833,6 +841,7 @@ class LiveActivitiesApi:
 
         _response_types_map: Dict[str, Optional[str]] = {
             '200': "LiveActivityStreamPutResponse",
+            '202': "ScheduledSendAcceptedResponse",
             '400': "BadRequestError",
             '402': "BillingBlockedError",
             '403': "ForbiddenError",

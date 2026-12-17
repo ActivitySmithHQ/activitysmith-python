@@ -17,6 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
+from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from typing import Any, ClassVar, Dict, List, Optional
 from typing_extensions import Annotated
@@ -38,7 +39,9 @@ class LiveActivityStreamDeleteRequest(BaseModel):
     secondary_action: Optional[LiveActivityAction] = Field(default=None, description="Optional secondary action button. Supported for alert, progress, segmented_progress, and value Live Activities. Uses the same open_url and webhook shapes as action, including app URL schemes and dismiss_after_action.")
     alert: Optional[AlertPayload] = None
     sound: Optional[Annotated[str, Field(min_length=1, strict=True, max_length=50)]] = Field(default=None, description="Optional sound for the end. Ends are silent unless you set one. iOS plays the sound only while the screen is on. Sounds bundled with the ActivitySmith app: `arrive`, `bell`, `bells`, `bitflip`, `bloom`, `callout`, `chime`, `coin`, `corrupt`, `crest`, `cue`, `ding`, `drop`, `ember`, `emblem`, `flourish`, `glimmer`, `glint`, `glitch`, `lantern`, `nightfall`, `nudge`, `pixel`, `pop`, `signal`, `streak`, `tally`, `wand`, `whoosh`, `zip`. Use `default` for the sound picked on the device, or `none` for no sound.")
-    __properties: ClassVar[List[str]] = ["metadata", "tags", "content_state", "action", "secondary_action", "alert", "sound"]
+    send_at: Optional[datetime] = Field(default=None, description="End the stream later, at this time: ISO 8601 with a time zone, such as `2027-01-05T09:00:00Z`, up to 30 days ahead. The response is then `202` with a `schedule_id`, and nothing happens until that time. Send `send_at` or `send_in_seconds`, not both.")
+    send_in_seconds: Optional[Annotated[int, Field(le=2592000, strict=True, ge=1)]] = Field(default=None, description="End the stream later, after this many seconds, up to 30 days. Use it when you do not know the current time. The response is then `202` with a `schedule_id`, and nothing happens until that time.")
+    __properties: ClassVar[List[str]] = ["metadata", "tags", "content_state", "action", "secondary_action", "alert", "sound", "send_at", "send_in_seconds"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -121,7 +124,9 @@ class LiveActivityStreamDeleteRequest(BaseModel):
             "action": LiveActivityAction.from_dict(obj["action"]) if obj.get("action") is not None else None,
             "secondary_action": LiveActivityAction.from_dict(obj["secondary_action"]) if obj.get("secondary_action") is not None else None,
             "alert": AlertPayload.from_dict(obj["alert"]) if obj.get("alert") is not None else None,
-            "sound": obj.get("sound")
+            "sound": obj.get("sound"),
+            "send_at": obj.get("send_at"),
+            "send_in_seconds": obj.get("send_in_seconds")
         })
         return _obj
 
