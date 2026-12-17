@@ -17,6 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
+from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional
 from typing_extensions import Annotated
@@ -45,8 +46,10 @@ class PushNotificationRequest(BaseModel):
     sound: Optional[Annotated[str, Field(min_length=1, strict=True, max_length=50)]] = Field(default=None, description="Optional sound for this Push Notification. Omit it to play the Push Notifications sound picked on the device. Passive Push Notifications play no sound. Sounds bundled with the ActivitySmith app: `arrive`, `bell`, `bells`, `bitflip`, `bloom`, `callout`, `chime`, `coin`, `corrupt`, `crest`, `cue`, `ding`, `drop`, `ember`, `emblem`, `flourish`, `glimmer`, `glint`, `glitch`, `lantern`, `nightfall`, `nudge`, `pixel`, `pop`, `signal`, `streak`, `tally`, `wand`, `whoosh`, `zip`. Use `default` for the sound picked on the device, or `none` for no sound.")
     target: Optional[ChannelTarget] = None
     tags: Optional[List[Annotated[str, Field(min_length=1, strict=True, max_length=64)]]] = Field(default=None, description="Optional tags to organize and filter notification history.")
+    send_at: Optional[datetime] = Field(default=None, description="Send the Push Notification at this time instead of now, up to 30 days ahead. Use ISO 8601 with a time zone, such as `2027-01-05T09:00:00Z`. The response is then `202` with a `schedule_id`. Send `send_at` or `send_in_seconds`, not both.")
+    send_in_seconds: Optional[Annotated[int, Field(le=2592000, strict=True, ge=1)]] = Field(default=None, description="Send the Push Notification after this many seconds instead of now, up to 30 days. It counts from when ActivitySmith gets the request, so your own clock does not matter. The response is then `202` with a `schedule_id`.")
     additional_properties: Dict[str, Any] = {}
-    __properties: ClassVar[List[str]] = ["metadata", "title", "message", "subtitle", "icon", "interruption_level", "media", "redirection", "actions", "payload", "badge", "sound", "target", "tags"]
+    __properties: ClassVar[List[str]] = ["metadata", "title", "message", "subtitle", "icon", "interruption_level", "media", "redirection", "actions", "payload", "badge", "sound", "target", "tags", "send_at", "send_in_seconds"]
 
     @field_validator('icon')
     def icon_validate_regular_expression(cls, value):
@@ -171,7 +174,9 @@ class PushNotificationRequest(BaseModel):
             "badge": obj.get("badge"),
             "sound": obj.get("sound"),
             "target": ChannelTarget.from_dict(obj["target"]) if obj.get("target") is not None else None,
-            "tags": obj.get("tags")
+            "tags": obj.get("tags"),
+            "send_at": obj.get("send_at"),
+            "send_in_seconds": obj.get("send_in_seconds")
         })
         # store additional fields in additional_properties
         for _key in obj.keys():
