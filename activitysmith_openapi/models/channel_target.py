@@ -18,17 +18,18 @@ import re  # noqa: F401
 import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictStr
-from typing import Any, ClassVar, Dict, List
+from typing import Any, ClassVar, Dict, List, Optional
 from typing_extensions import Annotated
 from typing import Optional, Set
 from typing_extensions import Self
 
 class ChannelTarget(BaseModel):
     """
-    ChannelTarget
+    Who gets the delivery. Send channels, or on a Push Notification send, users. Omit target to reach every device the API key allows.
     """ # noqa: E501
-    channels: Annotated[List[StrictStr], Field(min_length=1)] = Field(description="Channel slugs. When omitted, API key scope determines recipients.")
-    __properties: ClassVar[List[str]] = ["channels"]
+    channels: Optional[Annotated[List[StrictStr], Field(min_length=1)]] = Field(default=None, description="Channel slugs. When omitted, API key scope determines recipients.")
+    users: Optional[Annotated[List[StrictStr], Field(min_length=1, max_length=100)]] = Field(default=None, description="Emails of team members on the account. Only their devices get the Push Notification. Supported only by POST /push-notification; every other request returns 400. Cannot be combined with channels. An email that belongs to no team member returns 400 with invalid_users. A channel-scoped API key reaches a named team member only on devices in its assigned channels.")
+    __properties: ClassVar[List[str]] = ["channels", "users"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -81,7 +82,8 @@ class ChannelTarget(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
-            "channels": obj.get("channels")
+            "channels": obj.get("channels"),
+            "users": obj.get("users")
         })
         return _obj
 
