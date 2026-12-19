@@ -39,6 +39,9 @@ class TestAppIconBadgeCountUpdateRequest(unittest.TestCase):
                 target = activitysmith_openapi.models.channel_target.ChannelTarget(
                     channels = [
                         ''
+                        ], 
+                    users = [
+                        ''
                         ], )
             )
         else:
