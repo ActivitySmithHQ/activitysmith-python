@@ -13,7 +13,7 @@ pip install activitysmith
 ## Quickstart
 
 1. [Create an API key](https://activitysmith.com/app/keys)
-2. Set `ACTIVITYSMITH_API_KEY` or pass it directly to `ActivitySmith`.
+2. Pass the API key into `ActivitySmith`.
 
 ```python
 import os
