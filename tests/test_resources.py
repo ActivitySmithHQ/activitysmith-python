@@ -283,7 +283,7 @@ def test_notifications_reject_users_with_channels(monkeypatch):
         try:
             call()
         except ValueError as exc:
-            assert str(exc) == "ActivitySmith: users cannot be combined with channels"
+            assert str(exc) == "ActivitySmith: send either channels or users, not both"
         else:
             raise AssertionError("Expected ValueError for users + channels")
 
@@ -322,9 +322,20 @@ def test_notifications_reject_empty_users(monkeypatch):
         try:
             client.notifications.send(title="Build Failed", users=users)
         except ValueError as exc:
-            assert str(exc) == "ActivitySmith: users needs at least one team member email"
+            assert str(exc) == "ActivitySmith: users must contain at least one email"
         else:
             raise AssertionError(f"Expected ValueError for users={users!r}")
+
+    for request in (
+        {"title": "Build Failed", "target": {"users": []}},
+        {"title": "Build Failed", "target": {"users": ()}},
+    ):
+        try:
+            client.notifications.send(request)
+        except ValueError as exc:
+            assert str(exc) == "ActivitySmith: users must contain at least one email"
+        else:
+            raise AssertionError(f"Expected ValueError for {request!r}")
 
     assert client.notifications._api.calls == []
 

@@ -184,13 +184,23 @@ def test_push_scheduled_with_users(transport):
 def test_push_users_with_channels_raise_before_request(transport):
     activitysmith = ActivitySmith(api_key="test")
 
-    with pytest.raises(ValueError, match="users cannot be combined with channels"):
+    with pytest.raises(ValueError, match="send either channels or users, not both"):
         activitysmith.notifications.send(
             title="Standup in 5 minutes",
             users=["alex@example.com"],
             channels=["team"],
             send_in_seconds=600,
         )
+    assert transport == []
+
+
+def test_push_empty_users_raise_before_request(transport):
+    activitysmith = ActivitySmith(api_key="test")
+
+    with pytest.raises(ValueError, match="users must contain at least one email"):
+        activitysmith.notifications.send(title="Standup in 5 minutes", users=[], send_in_seconds=600)
+    with pytest.raises(ValueError, match="users must contain at least one email"):
+        activitysmith.notifications.send(title="Standup in 5 minutes", target={"users": []})
     assert transport == []
 
 
