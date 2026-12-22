@@ -37,13 +37,13 @@ class TestChannelTarget(unittest.TestCase):
             return ChannelTarget(
                 channels = [
                     ''
+                    ],
+                users = [
+                    ''
                     ]
             )
         else:
             return ChannelTarget(
-                channels = [
-                    ''
-                    ],
         )
         """
 

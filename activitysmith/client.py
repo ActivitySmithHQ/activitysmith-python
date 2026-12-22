@@ -20,7 +20,7 @@ from activitysmith_openapi.models.metric_value_update_request import MetricValue
 
 from .normalization import normalize_live_activity_request, normalize_metric_request
 
-SDK_VERSION = "1.19.0"
+SDK_VERSION = "1.20.0"
 SDK_HEADER_NAME = "X-ActivitySmith-SDK"
 SDK_HEADER_VALUE = f"python-v{SDK_VERSION}"
 
@@ -103,6 +103,47 @@ def _normalize_channels_target(request: Any) -> Any:
         normalized["target"] = {"channels": channels}
 
     return normalized
+
+
+def _target_value(target: Any, key: str) -> Any:
+    if isinstance(target, dict):
+        return target.get(key)
+    return getattr(target, key, None)
+
+
+def _normalize_users_target(request: Any) -> Any:
+    """Turn a top-level users shortcut into target.users (Push Notifications only)."""
+    if isinstance(request, dict) and "users" in request:
+        normalized = dict(request)
+        raw_users = normalized.pop("users")
+
+        users: list[str] = []
+        if isinstance(raw_users, str):
+            users = [item.strip() for item in raw_users.split(",") if item.strip() != ""]
+        elif isinstance(raw_users, (list, tuple)):
+            users = [item.strip() for item in raw_users if isinstance(item, str) and item.strip() != ""]
+
+        if not users:
+            raise ValueError("ActivitySmith: users must contain at least one email")
+        if "channels" in normalized:
+            raise ValueError("ActivitySmith: send either channels or users, not both")
+        if normalized.get("target") is not None:
+            raise ValueError("ActivitySmith: pass users either as users or inside target, not both")
+
+        normalized["target"] = {"users": users}
+        request = normalized
+
+    target = _request_value(request, "target")
+    if target is not None:
+        target_users = _target_value(target, "users")
+        if target_users is not None:
+            if isinstance(target_users, (list, tuple)) and len(target_users) == 0:
+                # Never drop an empty list: a send without users reaches the whole account.
+                raise ValueError("ActivitySmith: users must contain at least one email")
+            if _target_value(target, "channels") is not None:
+                raise ValueError("ActivitySmith: send either channels or users, not both")
+
+    return request
 
 
 def _compact_dict(values: dict[str, Any]) -> dict[str, Any]:
@@ -270,6 +311,7 @@ def _build_push_request(
     actions: Any | None = None,
     target: Any | None = None,
     channels: Any | None = None,
+    users: Any | None = None,
     tags: Any | None = None,
     metadata: Any | None = None,
     icon: Any | None = None,
@@ -286,6 +328,7 @@ def _build_push_request(
             "actions": actions,
             "target": target,
             "channels": channels,
+            "users": users,
             "tags": tags,
             "metadata": metadata,
             "icon": icon,
@@ -460,6 +503,7 @@ class NotificationsResource:
         actions: Any | None = None,
         target: Any | None = None,
         channels: Any | None = None,
+        users: Any | None = None,
         tags: Any | None = None,
         metadata: Any | None = None,
         icon: Any | None = None,
@@ -469,6 +513,10 @@ class NotificationsResource:
         send_in_seconds: int | None = None,
     ):
         """Send a Push Notification.
+
+        To send it only to some team members, pass users with their emails. Only their
+        devices get it. Send either channels or users, not both. An empty users list
+        raises ValueError instead of sending to everyone.
 
         To send it later, pass send_at (an ISO 8601 string with a time zone, or a datetime
         with a time zone) or send_in_seconds, not both. Nothing is sent yet. The result is
@@ -484,6 +532,7 @@ class NotificationsResource:
             actions=actions,
             target=target,
             channels=channels,
+            users=users,
             tags=tags,
             metadata=metadata,
             icon=icon,
@@ -491,7 +540,9 @@ class NotificationsResource:
             sound=sound,
         )
         request = _with_schedule_timing(request, send_at, send_in_seconds)
-        normalized = normalize_metadata_request(_validate_push_request(_normalize_channels_target(request)))
+        normalized = normalize_metadata_request(
+            _validate_push_request(_normalize_channels_target(_normalize_users_target(request)))
+        )
         # A scheduled send returns 202, which the generated client reads as ScheduledSendAcceptedResponse.
         return self._api.send_push_notification(
             push_notification_request=normalized

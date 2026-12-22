@@ -3,6 +3,8 @@ from importlib.metadata import version
 
 from activitysmith.client import ActivitySmith, action, alert_badge, alert_icon, content_state, metric
 import activitysmith.client as client_module
+from activitysmith_openapi.models.channel_target import ChannelTarget
+from activitysmith_openapi.models.push_notification_request import PushNotificationRequest
 
 
 class FakePushNotificationsApi:
@@ -210,6 +212,132 @@ def test_notifications_map_channels_to_target(monkeypatch):
         {"push_notification_request": {"title": "Build Failed", "target": {"channels": ["devs", "ops"]}}},
         {"push_notification_request": {"title": "Build Failed", "target": {"channels": ["devs", "ops"]}}},
     ]
+
+
+def test_notifications_map_users_to_target(monkeypatch):
+    monkeypatch.setattr(client_module, "PushNotificationsApi", FakePushNotificationsApi)
+    monkeypatch.setattr(client_module, "LiveActivitiesApi", FakeLiveActivitiesApi)
+    monkeypatch.setattr(client_module, "MetricsApi", FakeMetricsApi)
+
+    client = ActivitySmith(api_key="x")
+
+    client.notifications.send(title="Build Failed", users=["alex@example.com", "sam@example.com"])
+    client.notifications.send({"title": "Build Failed", "users": "alex@example.com, sam@example.com"})
+    client.notifications.send_push_notification({"title": "Build Failed", "users": ("alex@example.com",)})
+
+    assert client.notifications._api.calls == [
+        {
+            "push_notification_request": {
+                "title": "Build Failed",
+                "target": {"users": ["alex@example.com", "sam@example.com"]},
+            }
+        },
+        {
+            "push_notification_request": {
+                "title": "Build Failed",
+                "target": {"users": ["alex@example.com", "sam@example.com"]},
+            }
+        },
+        {"push_notification_request": {"title": "Build Failed", "target": {"users": ["alex@example.com"]}}},
+    ]
+
+
+def test_notifications_pass_explicit_users_target_through(monkeypatch):
+    monkeypatch.setattr(client_module, "PushNotificationsApi", FakePushNotificationsApi)
+    monkeypatch.setattr(client_module, "LiveActivitiesApi", FakeLiveActivitiesApi)
+    monkeypatch.setattr(client_module, "MetricsApi", FakeMetricsApi)
+
+    client = ActivitySmith(api_key="x")
+
+    client.notifications.send({"title": "Build Failed", "target": {"users": ["alex@example.com"]}})
+    client.notifications.send(title="Build Failed", target={"users": ["alex@example.com"]})
+
+    assert client.notifications._api.calls == [
+        {"push_notification_request": {"title": "Build Failed", "target": {"users": ["alex@example.com"]}}},
+        {"push_notification_request": {"title": "Build Failed", "target": {"users": ["alex@example.com"]}}},
+    ]
+
+
+def test_notifications_reject_users_with_channels(monkeypatch):
+    monkeypatch.setattr(client_module, "PushNotificationsApi", FakePushNotificationsApi)
+    monkeypatch.setattr(client_module, "LiveActivitiesApi", FakeLiveActivitiesApi)
+    monkeypatch.setattr(client_module, "MetricsApi", FakeMetricsApi)
+
+    client = ActivitySmith(api_key="x")
+    calls = [
+        lambda: client.notifications.send(title="Build Failed", users=["alex@example.com"], channels=["ops"]),
+        lambda: client.notifications.send({"title": "Build Failed", "users": "alex@example.com", "channels": "ops"}),
+        lambda: client.notifications.send(
+            title="Build Failed",
+            target={"users": ["alex@example.com"], "channels": ["ops"]},
+        ),
+        lambda: client.notifications.send(
+            PushNotificationRequest(
+                title="Build Failed",
+                target=ChannelTarget(users=["alex@example.com"], channels=["ops"]),
+            )
+        ),
+    ]
+
+    for call in calls:
+        try:
+            call()
+        except ValueError as exc:
+            assert str(exc) == "ActivitySmith: send either channels or users, not both"
+        else:
+            raise AssertionError("Expected ValueError for users + channels")
+
+    assert client.notifications._api.calls == []
+
+
+def test_notifications_reject_users_with_explicit_target(monkeypatch):
+    monkeypatch.setattr(client_module, "PushNotificationsApi", FakePushNotificationsApi)
+    monkeypatch.setattr(client_module, "LiveActivitiesApi", FakeLiveActivitiesApi)
+    monkeypatch.setattr(client_module, "MetricsApi", FakeMetricsApi)
+
+    client = ActivitySmith(api_key="x")
+
+    try:
+        client.notifications.send(
+            title="Build Failed",
+            users=["alex@example.com"],
+            target={"users": ["sam@example.com"]},
+        )
+    except ValueError as exc:
+        assert str(exc) == "ActivitySmith: pass users either as users or inside target, not both"
+    else:
+        raise AssertionError("Expected ValueError for users + target")
+
+    assert client.notifications._api.calls == []
+
+
+def test_notifications_reject_empty_users(monkeypatch):
+    monkeypatch.setattr(client_module, "PushNotificationsApi", FakePushNotificationsApi)
+    monkeypatch.setattr(client_module, "LiveActivitiesApi", FakeLiveActivitiesApi)
+    monkeypatch.setattr(client_module, "MetricsApi", FakeMetricsApi)
+
+    client = ActivitySmith(api_key="x")
+
+    for users in ([], "", " , ", [""], [None]):
+        try:
+            client.notifications.send(title="Build Failed", users=users)
+        except ValueError as exc:
+            assert str(exc) == "ActivitySmith: users must contain at least one email"
+        else:
+            raise AssertionError(f"Expected ValueError for users={users!r}")
+
+    for request in (
+        {"title": "Build Failed", "target": {"users": []}},
+        {"title": "Build Failed", "target": {"users": ()}},
+    ):
+        try:
+            client.notifications.send(request)
+        except ValueError as exc:
+            assert str(exc) == "ActivitySmith: users must contain at least one email"
+        else:
+            raise AssertionError(f"Expected ValueError for {request!r}")
+
+    assert client.notifications._api.calls == []
 
 
 def test_notifications_preserve_media_and_redirection(monkeypatch):
