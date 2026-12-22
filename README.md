@@ -13,7 +13,7 @@ pip install activitysmith
 ## Quickstart
 
 1. [Create an API key](https://activitysmith.com/app/keys)
-2. Set `ACTIVITYSMITH_API_KEY` or pass it directly to `ActivitySmith`.
+2. Pass the API key into `ActivitySmith`.
 
 ```python
 import os
@@ -915,6 +915,16 @@ activitysmith.live_activities.stream(
 )
 
 activitysmith.badge_count(3, channels=["sales", "customer-success"])
+```
+
+To send a Push Notification only to named [team members](https://activitysmith.com/docs/team#send-to-one-team-member), use `users` with the email each one signs in with. It works for Push Notifications only. Do not combine it with `channels`.
+
+```python
+activitysmith.notifications.send(
+    title="Northwind is yours",
+    message="Wants a demo for 25 people.",
+    users=["maria@example.com"],
+)
 ```
 
 ## Paired Devices
