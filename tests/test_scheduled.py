@@ -140,6 +140,60 @@ def test_push_send_at_aware_datetime_is_sent_as_utc(transport):
     assert result.schedule_id == "sch_abc123"
 
 
+def test_push_users_go_out_as_target_users(transport):
+    activitysmith = ActivitySmith(api_key="test")
+
+    result = activitysmith.notifications.send(
+        title="Deploy finished",
+        users=["alex@example.com", "sam@example.com"],
+    )
+
+    assert transport[0]["body"] == {
+        "title": "Deploy finished",
+        "target": {"users": ["alex@example.com", "sam@example.com"]},
+    }
+    assert isinstance(result, PushNotificationResponse)
+
+
+def test_push_scheduled_with_users(transport):
+    activitysmith = ActivitySmith(api_key="test")
+
+    result = activitysmith.notifications.send(
+        title="Standup in 5 minutes",
+        users=["alex@example.com"],
+        send_at=datetime(2027, 1, 5, 9, 0, tzinfo=timezone.utc),
+    )
+    activitysmith.notifications.send(
+        {"title": "Standup in 5 minutes", "target": {"users": ["alex@example.com"]}},
+        send_in_seconds=600,
+    )
+
+    first, second = transport[0]["body"], transport[1]["body"]
+    assert first["target"] == {"users": ["alex@example.com"]}
+    assert "channels" not in first["target"]
+    assert _utc(first["send_at"]) == datetime(2027, 1, 5, 9, 0, tzinfo=timezone.utc)
+    assert second == {
+        "title": "Standup in 5 minutes",
+        "target": {"users": ["alex@example.com"]},
+        "send_in_seconds": 600,
+    }
+    assert isinstance(result, ScheduledSendAcceptedResponse)
+    assert result.schedule_id == "sch_abc123"
+
+
+def test_push_users_with_channels_raise_before_request(transport):
+    activitysmith = ActivitySmith(api_key="test")
+
+    with pytest.raises(ValueError, match="users cannot be combined with channels"):
+        activitysmith.notifications.send(
+            title="Standup in 5 minutes",
+            users=["alex@example.com"],
+            channels=["team"],
+            send_in_seconds=600,
+        )
+    assert transport == []
+
+
 def test_push_send_at_inside_dict_request(transport):
     activitysmith = ActivitySmith(api_key="test")
 

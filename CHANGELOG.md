@@ -1,3 +1,7 @@
+## 1.20.0
+
+Adds team member targeting. Pass `users` with team member emails to `notifications.send` to send a Push Notification only to their devices, right away or scheduled. It cannot be combined with `channels`. Team member targeting works for Push Notifications only.
+
 ## 1.19.0
 
 Adds scheduling. Pass `send_at` or `send_in_seconds` to `notifications.send`, `live_activities.stream`, or `live_activities.end_stream` to send it later, up to 30 days ahead. Use `scheduled.list`, `scheduled.get`, and `scheduled.cancel` to check on a scheduled send or cancel it before it goes out.
